@@ -1,20 +1,19 @@
 from flask import Flask, request, jsonify
 import pickle
-import numpy as np
-
-modelo = None
-
-with open("modelo.pkl", 'rb') as file:
-    modelo = pickle.load(file)
+import pandas as pd
 
 app = Flask(__name__)
 
+with open('pipeline.pkl', 'rb') as archivo_modelo:
+    modelo = pickle.load(archivo_modelo)
+
 @app.route('/predecir', methods=['POST'])
-def predict():
-    data = request.get_json(force=True)
-    input_data = np.array(data['input']).reshape(1, -1)
+def predecir():
+    data = request.get_json()
+    input_data = pd.DataFrame([data])
     prediccion = modelo.predict(input_data)
-    return jsonify({'prediccion': int(prediccion[0])})
+    output = {'Survived': int(prediccion[0])}
+    return jsonify(output)
 
 if __name__ == '__main__':
     app.run(debug=True)
